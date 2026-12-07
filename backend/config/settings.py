@@ -12,7 +12,12 @@ from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
+from .env import carregar_env
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Em desenvolvimento, lê backend/.env (nunca versionado). O ambiente real sempre vence.
+carregar_env(BASE_DIR / ".env")
 
 TESTING = os.environ.get("DJANGO_TESTING") == "1"
 
