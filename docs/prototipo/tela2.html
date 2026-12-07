@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refeição Solidária – Tela 2: Distribuição do dia</title>
+<style>
+  :root{
+    --verde:#4A7C59; --verde-escuro:#3B6447;
+    --laranja:#E87A3E; --creme:#F7F3EB; --navy:#243B53;
+    --branco:#FFFFFF; --foco:#1A5FB4; --raio:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  button,input{font-family:inherit}
+  body{
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:16px;line-height:1.45;color:var(--navy);
+    background:#E9E4D8;
+    display:flex;gap:40px;justify-content:center;align-items:flex-start;
+    padding:32px;flex-wrap:wrap;
+  }
+  .rotulo-tela{font-size:14px;font-weight:600;text-align:center;margin-bottom:10px}
+  .celular{
+    width:360px;height:780px;background:var(--creme);
+    border-radius:28px;overflow:hidden;position:relative;
+    box-shadow:0 10px 30px rgba(36,59,83,.25);
+    display:flex;flex-direction:column;
+  }
+
+  /* Cabeçalho padrão + barra de navegação */
+  .cabecalho{
+    background:var(--navy);color:var(--branco);
+    padding:10px 12px 12px;display:flex;align-items:center;gap:8px;
+  }
+  .voltar{
+    width:48px;height:48px;border-radius:12px;border:0;background:transparent;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  }
+  .voltar:focus-visible{outline:3px solid #8EC5FF;outline-offset:2px}
+  .cabecalho .titulo{flex:1}
+  .cabecalho h1{font-size:18px;line-height:1.2}
+  .cabecalho p{font-size:14px;opacity:.9}
+  .status{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--branco);color:var(--navy);border:2px solid var(--verde);
+    border-radius:999px;padding:4px 10px;font-size:14px;font-weight:600;flex-shrink:0;
+  }
+  .ponto{width:10px;height:10px;border-radius:50%;background:var(--verde)}
+
+  .conteudo{padding:16px 16px 0;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+
+  .instrucao{
+    display:flex;gap:10px;align-items:center;background:var(--branco);
+    border-left:6px solid var(--laranja);border-radius:10px;padding:10px 12px;font-size:16px;
+  }
+
+  /* Busca com rótulo persistente */
+  .campo{display:flex;flex-direction:column;gap:6px}
+  .campo label{font-size:16px;font-weight:600}
+  .busca{position:relative}
+  .busca svg{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
+  .busca input{
+    width:100%;height:52px;border:2px solid var(--navy);border-radius:10px;
+    padding:0 14px 0 46px;font-size:16px;color:var(--navy);background:var(--branco);
+  }
+  .busca input:focus{outline:3px solid var(--foco);outline-offset:2px}
+
+  /* Contador */
+  .contador{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .contador > div{
+    background:var(--branco);border-radius:10px;padding:8px 10px;
+    border:2px solid #D8D1C2;display:flex;align-items:center;gap:8px;
+  }
+  .contador strong{font-size:22px;line-height:1}
+  .contador span{font-size:14px;line-height:1.2}
+
+  /* Abas */
+  .abas{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden;border:2px solid var(--navy)}
+  .aba{
+    min-height:48px;border:0;background:var(--branco);color:var(--navy);
+    font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .aba[aria-selected="true"]{background:var(--navy);color:var(--branco)}
+  .aba:focus-visible{outline:3px solid var(--foco);outline-offset:-4px}
+
+  /* Lista de famílias */
+  .lista{display:flex;flex-direction:column;gap:8px;overflow:auto;padding-bottom:16px;flex:1}
+  .cartao{
+    background:var(--branco);border-radius:var(--raio);padding:12px;
+    border:2px solid #D8D1C2;display:flex;flex-direction:column;gap:10px;
+  }
+  .cartao .linha{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .cartao h2{font-size:18px;line-height:1.25}
+  .detalhes{display:flex;gap:12px;font-size:14px;flex-wrap:wrap}
+  .detalhes span{display:inline-flex;align-items:center;gap:4px}
+  .registrar{
+    width:100%;min-height:56px;border:0;border-radius:12px;cursor:pointer;
+    background:var(--verde);color:var(--branco);font-size:18px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 3px 0 var(--verde-escuro);
+  }
+  .registrar:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+
+  .cartao.recebido{background:#EEF4EF;border-color:var(--verde)}
+  .selo-recebido{
+    display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:700;
+    color:var(--navy);
+  }
+  .vazio{text-align:center;padding:20px;font-size:16px}
+
+  /* Anotações */
+  .anotacoes{
+    width:300px;background:var(--branco);border-radius:16px;padding:20px;
+    font-size:14px;align-self:center;border:2px dashed var(--laranja);
+  }
+  .anotacoes h3{font-size:16px;margin-bottom:8px}
+  .anotacoes ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+  .oculto{display:none !important}
+</style>
+</head>
+<body>
+
+<div>
+  <p class="rotulo-tela">Tela 2 – Distribuição do dia (funcionalidade central)</p>
+  <main class="celular" id="tela-distribuicao" aria-label="Distribuição do dia">
+    <header class="cabecalho">
+      <button class="voltar" aria-label="Voltar ao menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="titulo">
+        <h1>Distribuição do dia</h1>
+        <p>13/03 · Sede da ONG</p>
+      </div>
+      <div class="status" role="status" id="status">
+        <span class="ponto" aria-hidden="true"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="#243B53"/></svg>
+        <span id="status-texto">Online</span>
+      </div>
+    </header>
+
+    <div class="conteudo">
+      <p class="instrucao">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5"/></svg>
+        <span>Busque o nome e toque em <strong>Registrar entrega</strong>.</span>
+      </p>
+
+      <div class="campo">
+        <label for="busca">Buscar família pelo nome</label>
+        <div class="busca">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="busca" type="search" autocomplete="off" aria-describedby="contador">
+        </div>
+      </div>
+
+      <div class="contador" id="contador" aria-live="polite">
+        <div>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E87A3E" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div><strong id="n-faltam">58</strong><br><span>Faltam receber</span></div>
+        </div>
+        <div>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A7C59" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+          <div><strong id="n-receberam">22</strong><br><span>Já receberam</span></div>
+        </div>
+      </div>
+
+      <div class="abas" role="tablist" aria-label="Listas de famílias">
+        <button class="aba" role="tab" id="aba-faltam" aria-selected="true" aria-controls="lista">Faltam receber</button>
+        <button class="aba" role="tab" id="aba-receberam" aria-selected="false" aria-controls="lista">Já receberam</button>
+      </div>
+
+      <div class="lista" id="lista" role="tabpanel" aria-labelledby="aba-faltam"></div>
+    </div>
+  </main>
+</div>
+
+<aside class="anotacoes" aria-label="Anotações de acessibilidade">
+  <h3>Anotações – Tela 2</h3>
+  <ul>
+    <li><strong>RF03:</strong> lista de famílias ativas, busca e abas "Faltam receber" / "Já receberam".</li>
+    <li><strong>RF04:</strong> botão "Registrar entrega" em cada cartão.</li>
+    <li><strong>RF06:</strong> selo de conexão no topo; muda para "Offline" sem internet.</li>
+    <li><strong>Alvos de toque:</strong> "Registrar entrega" com 56 px de altura em largura total; abas e "Voltar" com 48 px.</li>
+    <li><strong>Rótulo persistente</strong> no campo de busca; instrução curta no topo.</li>
+    <li><strong>Estados sem depender de cor:</strong> família atendida mostra ícone + texto "Recebeu às 12h10".</li>
+    <li><strong>Contraste:</strong> textos azul-marinho sobre branco/creme acima de 10:1; branco sobre verde 4,9:1.</li>
+    <li>Contador anunciado a leitores de tela quando muda.</li>
+  </ul>
+</aside>
+
+<script>
+  // Dados fictícios de demonstração
+  const familias = [
+    {nome:"Maria da Silva", bairro:"Jardim Aeroporto", moradores:4, recebeu:null},
+    {nome:"José Pereira", bairro:"Parque Ribeirão", moradores:3, recebeu:null},
+    {nome:"Antônia Lima", bairro:"Jardim Progresso", moradores:5, recebeu:null},
+    {nome:"Carla Mendes", bairro:"Jardim Aeroporto", moradores:2, recebeu:{hora:"12h10", por:"Carlos"}},
+  ];
+  let faltam = 58, receberam = 22, abaAtual = "faltam";
+
+  const iconePessoas = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg>';
+  const iconeLocal = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  const iconeCheck = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A7C59" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
+  const iconeRegistrar = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18a9 9 0 0 1-18 0z"/><path d="M12 3v7M9 7l3 3 3-3"/></svg>';
+
+  function render(){
+    const termo = document.getElementById('busca').value.trim().toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g,'');
+    const lista = document.getElementById('lista');
+    const itens = familias.filter(f =>
+      (abaAtual === "faltam" ? !f.recebeu : f.recebeu) &&
+      f.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(termo));
+    lista.innerHTML = "";
+    if (!itens.length){ lista.innerHTML = '<p class="vazio">Nenhuma família encontrada com esse nome.</p>'; }
+    itens.forEach(f => {
+      const c = document.createElement('article');
+      c.className = 'cartao' + (f.recebeu ? ' recebido' : '');
+      c.innerHTML = `
+        <div class="linha">
+          <div>
+            <h2></h2>
+            <div class="detalhes">
+              <span>${iconeLocal}<span class="b"></span></span>
+              <span>${iconePessoas}${f.moradores} moradores</span>
+            </div>
+          </div>
+        </div>`;
+      c.querySelector('h2').textContent = f.nome;        // texto, nunca HTML (proteção contra XSS)
+      c.querySelector('.b').textContent = f.bairro;
+      if (f.recebeu){
+        const s = document.createElement('p');
+        s.className = 'selo-recebido';
+        s.innerHTML = iconeCheck;
+        s.append(` Recebeu às ${f.recebeu.hora} · por ${f.recebeu.por}`);
+        c.append(s);
+      } else {
+        const b = document.createElement('button');
+        b.className = 'registrar';
+        b.innerHTML = iconeRegistrar + ' Registrar entrega';
+        b.setAttribute('aria-label', 'Registrar entrega para ' + f.nome);
+        b.addEventListener('click', () => {
+          f.recebeu = {hora:"12h32", por:"Ana"}; faltam--; receberam++;
+          document.getElementById('n-faltam').textContent = faltam;
+          document.getElementById('n-receberam').textContent = receberam;
+          if (navigator.vibrate) navigator.vibrate(120);
+          render();
+        });
+        c.append(b);
+      }
+      lista.append(c);
+    });
+  }
+
+  function trocarAba(nova){
+    abaAtual = nova;
+    document.getElementById('aba-faltam').setAttribute('aria-selected', nova === "faltam");
+    document.getElementById('aba-receberam').setAttribute('aria-selected', nova === "receberam");
+    render();
+  }
+  document.getElementById('aba-faltam').onclick = () => trocarAba("faltam");
+  document.getElementById('aba-receberam').onclick = () => trocarAba("receberam");
+  document.getElementById('busca').addEventListener('input', render);
+
+  // Simula o selo de conexão
+  function atualizarConexao(){
+    const on = navigator.onLine;
+    document.getElementById('status-texto').textContent = on ? "Online" : "Offline";
+  }
+  window.addEventListener('online', atualizarConexao);
+  window.addEventListener('offline', atualizarConexao);
+
+  render();
+</script>
+</body>
+</html>

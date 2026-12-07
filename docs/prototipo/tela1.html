@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refeição Solidária – Tela 1: Entrada e menu</title>
+<style>
+  :root{
+    --verde:#4A7C59;      /* comida fresca, cuidado */
+    --laranja:#E87A3E;    /* calor humano, destaque */
+    --creme:#F7F3EB;      /* fundo acolhedor */
+    --navy:#243B53;       /* seriedade, texto principal */
+    --branco:#FFFFFF;
+    --foco:#1A5FB4;
+    --raio:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  button,input{font-family:inherit}
+  body{
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:16px;line-height:1.45;color:var(--navy);
+    background:#E9E4D8;
+    display:flex;gap:40px;justify-content:center;align-items:flex-start;
+    padding:32px;flex-wrap:wrap;
+  }
+  /* Moldura do celular (360 x 780) */
+  .celular{
+    width:360px;height:780px;background:var(--creme);
+    border-radius:28px;overflow:hidden;position:relative;
+    box-shadow:0 10px 30px rgba(36,59,83,.25);
+    display:flex;flex-direction:column;
+  }
+  .rotulo-tela{
+    font-size:14px;font-weight:600;color:var(--navy);
+    text-align:center;margin-bottom:10px;
+  }
+  /* Cabeçalho comum a todas as telas */
+  .cabecalho{
+    background:var(--navy);color:var(--branco);
+    padding:18px 20px 16px;display:flex;align-items:center;gap:12px;
+  }
+  .logo{
+    width:44px;height:44px;border-radius:12px;background:var(--laranja);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .cabecalho h1{font-size:18px;line-height:1.2}
+  .cabecalho p{font-size:14px;opacity:.9}
+
+  .conteudo{padding:24px 20px;flex:1;display:flex;flex-direction:column;gap:18px}
+
+  /* Formulário de login */
+  .boas-vindas h2{font-size:22px}
+  .boas-vindas p{font-size:16px}
+  .campo{display:flex;flex-direction:column;gap:6px}
+  .campo label{font-size:16px;font-weight:600}
+  .campo .entrada{position:relative}
+  .campo input{
+    width:100%;height:52px;border:2px solid var(--navy);border-radius:10px;
+    padding:0 14px;font-size:16px;color:var(--navy);background:var(--branco);
+  }
+  .campo input:focus{outline:3px solid var(--foco);outline-offset:2px}
+  .mostrar-senha{
+    position:absolute;right:4px;top:2px;width:48px;height:48px;border:0;
+    background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .ajuda{font-size:14px}
+
+  .botao{
+    width:100%;min-height:56px;border-radius:12px;border:0;cursor:pointer;
+    font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .botao:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+  .botao-principal{background:var(--verde);color:var(--branco)}
+  .botao-secundario{background:var(--branco);color:var(--navy);border:2px solid var(--navy)}
+
+  .erro{
+    display:none;background:var(--branco);border:2px solid #B5541C;border-left:8px solid #B5541C;
+    border-radius:10px;padding:12px;gap:10px;align-items:flex-start;font-size:16px;
+  }
+  .erro.visivel{display:flex}
+
+  /* Menu */
+  .status{
+    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    background:var(--branco);border:2px solid var(--verde);border-radius:999px;
+    padding:6px 12px;font-size:14px;font-weight:600;
+  }
+  .ponto{width:10px;height:10px;border-radius:50%;background:var(--verde)}
+  .saudacao h2{font-size:22px}
+  .saudacao p{font-size:16px}
+
+  .acao-destaque{
+    background:var(--verde);color:var(--branco);border:0;border-radius:var(--raio);
+    padding:20px;text-align:left;cursor:pointer;display:flex;gap:16px;align-items:center;
+    min-height:120px;width:100%;
+    box-shadow:0 4px 0 #3B6447;
+  }
+  .acao-destaque:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+  .acao-destaque .icone{
+    width:60px;height:60px;border-radius:50%;background:var(--laranja);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .acao-destaque strong{display:block;font-size:22px}
+  .acao-destaque span{font-size:16px}
+  .contador{
+    display:inline-block;margin-top:6px;background:var(--branco);color:var(--navy);
+    border-radius:8px;padding:2px 10px;font-weight:700;font-size:16px;
+  }
+  .rodape{padding:0 20px 24px}
+  .sair{
+    background:transparent;border:0;color:var(--navy);font-size:16px;font-weight:600;
+    text-decoration:underline;min-height:48px;min-width:48px;cursor:pointer;
+  }
+
+  /* Painel de anotações (fora da moldura) */
+  .anotacoes{
+    width:300px;background:var(--branco);border-radius:16px;padding:20px;
+    font-size:14px;align-self:center;border:2px dashed var(--laranja);
+  }
+  .anotacoes h3{font-size:16px;margin-bottom:8px}
+  .anotacoes ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+  .paleta{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .paleta div{width:56px;height:40px;border-radius:8px;font-size:11px;color:#fff;
+    display:flex;align-items:flex-end;padding:3px;}
+
+  .oculto{display:none}
+</style>
+</head>
+<body>
+
+<!-- ===================== ESTADO A: LOGIN ===================== -->
+<div>
+  <p class="rotulo-tela">Tela 1A – Entrada (login)</p>
+  <main class="celular" id="tela-login" aria-label="Tela de entrada">
+    <header class="cabecalho">
+      <div class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></svg>
+      </div>
+      <div>
+        <h1>Refeição Solidária</h1>
+        <p>Cozinha Solidária – ONG Reação</p>
+      </div>
+    </header>
+
+    <form class="conteudo" id="form-login" novalidate>
+      <div class="boas-vindas">
+        <h2>Bem-vindo(a)!</h2>
+        <p>Entre para registrar as entregas de hoje.</p>
+      </div>
+
+      <div class="erro" id="erro-login" role="alert">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="#E87A3E" stroke="#243B53" stroke-width="1.5"/><path d="M12 10v5M12 18v.5" stroke="#243B53" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <div><strong>E-mail ou senha inválidos.</strong><br>Confira os dados e tente de novo.</div>
+      </div>
+
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <div class="entrada">
+          <input id="email" type="email" autocomplete="username" value="ana.voluntaria@exemplo.org">
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <div class="entrada">
+          <input id="senha" type="password" autocomplete="current-password" value="exemplo123456">
+          <button type="button" class="mostrar-senha" id="btn-mostrar" aria-label="Mostrar senha" aria-pressed="false">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <span class="ajuda">Mínimo de 10 caracteres.</span>
+      </div>
+
+      <button type="submit" class="botao botao-principal">
+        Entrar
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+
+      <p class="ajuda" style="margin-top:auto">Esqueceu a senha? Fale com a coordenação da cozinha.</p>
+    </form>
+  </main>
+</div>
+
+<!-- ===================== ESTADO B: MENU ===================== -->
+<div>
+  <p class="rotulo-tela">Tela 1B – Menu inicial (perfil voluntária)</p>
+  <main class="celular" id="tela-menu" aria-label="Menu inicial">
+    <header class="cabecalho">
+      <div class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></svg>
+      </div>
+      <div>
+        <h1>Refeição Solidária</h1>
+        <p>Cozinha Solidária – ONG Reação</p>
+      </div>
+    </header>
+
+    <div class="conteudo">
+      <div class="status" role="status">
+        <span class="ponto" aria-hidden="true"></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="#243B53"/></svg>
+        Online
+      </div>
+
+      <div class="saudacao">
+        <h2>Olá, Ana</h2>
+        <p>Sábado, 13/03/2027 · Voluntária</p>
+      </div>
+
+      <button class="acao-destaque" id="btn-distribuicao">
+        <span class="icone" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2" stroke-linecap="round"><path d="M3 14h18a9 9 0 0 1-18 0z"/><path d="M8 10c0-2 2-2 2-4M12 10c0-2 2-2 2-4"/><path d="M2 20h20"/></svg>
+        </span>
+        <span>
+          <strong>Distribuição do dia</strong>
+          <span>Registrar entregas de refeições</span><br>
+          <span class="contador">58 famílias para atender</span>
+        </span>
+      </button>
+
+      <button class="botao botao-secundario">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+        Estoque
+      </button>
+
+      <p class="ajuda">Precisa de ajuda? Procure a coordenação da cozinha.</p>
+    </div>
+
+    <div class="rodape">
+      <button class="sair" id="btn-sair">
+        Sair do aplicativo
+      </button>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== ANOTAÇÕES DO PROTÓTIPO ===================== -->
+<aside class="anotacoes" aria-label="Anotações de acessibilidade">
+  <h3>Anotações – Tela 1</h3>
+  <ul>
+    <li><strong>RF01 / RNF01:</strong> login por perfil, senha mascarada, erro genérico.</li>
+    <li><strong>Alvos de toque:</strong> botões com no mínimo 48 × 48 px; botões principais com 56 px de altura em largura total.</li>
+    <li><strong>Contraste:</strong> texto azul-marinho sobre creme 10,4:1; branco sobre verde 4,9:1.</li>
+    <li><strong>Rótulos persistentes</strong> acima dos campos, sem depender de placeholder.</li>
+    <li><strong>Status de conexão</strong> com ícone e palavra, não só cor.</li>
+    <li><strong>Foco visível</strong> em azul (3 px) na navegação por teclado.</li>
+    <li>Perfil voluntária: opções "Famílias" e "Relatórios" ficam ocultas.</li>
+  </ul>
+  <div class="paleta" aria-hidden="true">
+    <div style="background:#4A7C59">#4A7C59</div>
+    <div style="background:#E87A3E">#E87A3E</div>
+    <div style="background:#F7F3EB;color:#243B53;border:1px solid #ccc">#F7F3EB</div>
+    <div style="background:#243B53">#243B53</div>
+  </div>
+</aside>
+
+<script>
+  // Mostrar/ocultar senha
+  const btn = document.getElementById('btn-mostrar');
+  const senha = document.getElementById('senha');
+  btn.addEventListener('click', () => {
+    const mostrar = senha.type === 'password';
+    senha.type = mostrar ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', mostrar);
+    btn.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+  });
+
+  // Simulação do login: senha curta exibe erro genérico
+  document.getElementById('form-login').addEventListener('submit', e => {
+    e.preventDefault();
+    const erro = document.getElementById('erro-login');
+    if (senha.value.length < 10) { erro.classList.add('visivel'); return; }
+    erro.classList.remove('visivel');
+    document.getElementById('tela-menu').scrollIntoView({behavior:'smooth'});
+  });
+</script>
+</body>
+</html>

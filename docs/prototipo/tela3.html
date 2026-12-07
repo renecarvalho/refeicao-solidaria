@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refeição Solidária – Tela 3: Alertas e resultados</title>
+<style>
+  :root{
+    --verde:#4A7C59; --verde-escuro:#3B6447; --verde-claro:#EEF4EF;
+    --laranja:#E87A3E; --laranja-escuro:#B5541C; --laranja-claro:#FDF0E7;
+    --creme:#F7F3EB; --navy:#243B53; --navy-claro:#E8EDF3;
+    --branco:#FFFFFF; --foco:#1A5FB4; --raio:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  button,input{font-family:inherit}
+  body{
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:16px;line-height:1.45;color:var(--navy);
+    background:#E9E4D8;padding:32px;
+  }
+  .grade{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .rotulo-tela{font-size:14px;font-weight:600;text-align:center;margin-bottom:10px}
+  .celular{
+    width:360px;height:780px;background:var(--creme);
+    border-radius:28px;overflow:hidden;position:relative;
+    box-shadow:0 10px 30px rgba(36,59,83,.25);
+    display:flex;flex-direction:column;
+  }
+
+  /* Cabeçalho padrão */
+  .cabecalho{
+    background:var(--navy);color:var(--branco);
+    padding:10px 12px 12px;display:flex;align-items:center;gap:8px;
+  }
+  .voltar{
+    width:48px;height:48px;border-radius:12px;border:0;background:transparent;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  }
+  .cabecalho .titulo{flex:1}
+  .cabecalho h1{font-size:18px;line-height:1.2}
+  .cabecalho p{font-size:14px;opacity:.9}
+  .status{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--branco);color:var(--navy);border:2px solid var(--verde);
+    border-radius:999px;padding:4px 10px;font-size:14px;font-weight:600;flex-shrink:0;
+  }
+  .status.off{border-color:var(--laranja-escuro);border-style:dashed}
+  .ponto{width:10px;height:10px;border-radius:50%;background:var(--verde)}
+  .status.off .ponto{background:transparent;border:2px solid var(--laranja-escuro)}
+
+  .conteudo{padding:20px 16px;display:flex;flex-direction:column;gap:16px;flex:1}
+
+  /* Cartão de resultado */
+  .resultado{
+    background:var(--branco);border-radius:18px;padding:24px 20px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;
+    border:3px solid;
+  }
+  .resultado .icone{
+    width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  }
+  .resultado h2{font-size:22px;line-height:1.25}
+  .resultado .familia{font-size:20px;font-weight:700}
+  .resultado p{font-size:16px}
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;
+    border-radius:999px;padding:4px 12px;letter-spacing:.3px;text-transform:uppercase;
+  }
+
+  .sucesso{border-color:var(--verde)}
+  .sucesso .icone{background:var(--verde-claro);border:3px solid var(--verde)}
+  .sucesso .tag{background:var(--verde-claro);color:var(--navy);border:2px solid var(--verde)}
+
+  .duplicidade{border-color:var(--laranja)}
+  .duplicidade .icone{background:var(--laranja-claro);border:3px solid var(--laranja)}
+  .duplicidade .tag{background:var(--laranja-claro);color:var(--navy);border:2px solid var(--laranja)}
+
+  .offline{border-color:var(--navy);border-style:dashed}
+  .offline .icone{background:var(--navy-claro);border:3px solid var(--navy)}
+  .offline .tag{background:var(--navy-claro);color:var(--navy);border:2px solid var(--navy)}
+
+  .info{
+    width:100%;background:var(--creme);border-radius:10px;padding:10px 12px;
+    display:flex;flex-direction:column;gap:4px;text-align:left;font-size:16px;
+  }
+  .info div{display:flex;justify-content:space-between;gap:8px}
+  .info span{opacity:.85}
+
+  .botao{
+    width:100%;min-height:56px;border-radius:12px;border:0;cursor:pointer;
+    font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .botao:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+  .botao-principal{background:var(--verde);color:var(--branco);box-shadow:0 3px 0 var(--verde-escuro)}
+  .botao-secundario{background:var(--branco);color:var(--navy);border:2px solid var(--navy)}
+
+  .resumo{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  }
+  .resumo > div{
+    background:var(--branco);border:2px solid #D8D1C2;border-radius:10px;padding:8px 10px;
+    display:flex;gap:8px;align-items:center;
+  }
+  .resumo strong{font-size:22px;line-height:1}
+  .resumo span{font-size:14px}
+
+  .pendentes{
+    background:var(--branco);border-radius:12px;border:2px solid #D8D1C2;padding:12px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .pendentes h3{font-size:16px}
+  .pendentes li{list-style:none;display:flex;align-items:center;gap:8px;font-size:16px}
+
+  .vibra{font-size:14px;display:flex;align-items:center;gap:6px;justify-content:center}
+
+  .anotacoes{
+    max-width:1140px;margin:28px auto 0;background:var(--branco);border-radius:16px;padding:20px;
+    font-size:14px;border:2px dashed var(--laranja);
+  }
+  .anotacoes h3{font-size:16px;margin-bottom:8px}
+  .anotacoes ul{padding-left:18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+</style>
+</head>
+<body>
+
+<div class="grade" id="capturas">
+
+  <!-- ============ ESTADO A: SUCESSO ============ -->
+  <div>
+    <p class="rotulo-tela">Tela 3A – Entrega registrada</p>
+    <main class="celular" id="tela-sucesso" aria-label="Resultado: entrega registrada">
+      <header class="cabecalho">
+        <button class="voltar" aria-label="Voltar à lista"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="titulo"><h1>Distribuição do dia</h1><p>13/03 · Sede da ONG</p></div>
+        <div class="status" role="status"><span class="ponto" aria-hidden="true"></span>Online</div>
+      </header>
+      <div class="conteudo">
+        <section class="resultado sucesso" role="status" aria-live="polite">
+          <span class="tag">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            Sucesso
+          </span>
+          <div class="icone" aria-hidden="true">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4A7C59" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </div>
+          <h2>Entrega registrada</h2>
+          <p class="familia">Maria da Silva</p>
+          <div class="info">
+            <div><span>Horário</span><strong>12h32</strong></div>
+            <div><span>Registrado por</span><strong>Ana</strong></div>
+            <div><span>Moradores</span><strong>4</strong></div>
+          </div>
+          <p class="vibra"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9v6M21 9v6"/></svg>Vibração curta de confirmação</p>
+        </section>
+
+        <div class="resumo" aria-label="Resumo do dia">
+          <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E87A3E" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><strong>57</strong><br><span>Faltam receber</span></div></div>
+          <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A7C59" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><div><strong>23</strong><br><span>Já receberam</span></div></div>
+        </div>
+
+        <button class="botao botao-principal" style="margin-top:auto">
+          Próxima família
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ ESTADO B: DUPLICIDADE ============ -->
+  <div>
+    <p class="rotulo-tela">Tela 3B – Alerta de duplicidade</p>
+    <main class="celular" id="tela-duplicidade" aria-label="Alerta: família já recebeu">
+      <header class="cabecalho">
+        <button class="voltar" aria-label="Voltar à lista"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="titulo"><h1>Distribuição do dia</h1><p>13/03 · Sede da ONG</p></div>
+        <div class="status" role="status"><span class="ponto" aria-hidden="true"></span>Online</div>
+      </header>
+      <div class="conteudo">
+        <section class="resultado duplicidade" role="alert">
+          <span class="tag">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="#E87A3E"/><path d="M12 10v5M12 18v.5" stroke="#243B53" stroke-width="2.6" stroke-linecap="round"/></svg>
+            Atenção
+          </span>
+          <div class="icone" aria-hidden="true">
+            <svg width="50" height="50" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z" fill="#E87A3E" stroke="#243B53" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 10v5M12 18v.3" stroke="#243B53" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </div>
+          <h2>Esta família já recebeu hoje</h2>
+          <p class="familia">Carla Mendes</p>
+          <div class="info">
+            <div><span>Recebeu às</span><strong>12h10</strong></div>
+            <div><span>Registrado por</span><strong>Carlos</strong></div>
+          </div>
+          <p><strong>Nenhuma nova entrega foi registrada.</strong> Confira com a família ou chame a coordenação.</p>
+          <p class="vibra"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9v6M21 9v6"/></svg>Vibração dupla de alerta</p>
+        </section>
+
+        <button class="botao botao-principal" style="margin-top:auto">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Voltar à lista
+        </button>
+        <button class="botao botao-secundario">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          Chamar coordenação
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ ESTADO C: OFFLINE ============ -->
+  <div>
+    <p class="rotulo-tela">Tela 3C – Registro salvo sem internet</p>
+    <main class="celular" id="tela-offline" aria-label="Resultado: salvo no aparelho">
+      <header class="cabecalho">
+        <button class="voltar" aria-label="Voltar à lista"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="titulo"><h1>Distribuição do dia</h1><p>13/03 · Ponto Pq. Ribeirão</p></div>
+        <div class="status off" role="status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 5-3.2M22 9a15 15 0 0 0-8-3.9M5 12.5a10 10 0 0 1 3.5-2.2M19 12.5a10 10 0 0 0-2-1.4M8.5 16a5 5 0 0 1 7 0M3 3l18 18"/></svg>
+          Offline
+        </div>
+      </header>
+      <div class="conteudo">
+        <section class="resultado offline" role="status" aria-live="polite">
+          <span class="tag">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Pendente
+          </span>
+          <div class="icone" aria-hidden="true">
+            <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8"/><circle cx="12" cy="17" r="4" fill="#E8EDF3"/><path d="M12 15v2l1.4 1"/></svg>
+          </div>
+          <h2>Salvo no aparelho</h2>
+          <p class="familia">Antônia Lima</p>
+          <p>Será enviado automaticamente quando a internet voltar. <strong>Você pode continuar a distribuição.</strong></p>
+        </section>
+
+        <section class="pendentes" aria-label="Entregas aguardando envio">
+          <h3>2 entregas aguardando envio</h3>
+          <ul>
+            <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>José Pereira · 12h40</li>
+            <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#243B53" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Antônia Lima · 12h43</li>
+          </ul>
+        </section>
+
+        <button class="botao botao-principal" style="margin-top:auto">
+          Próxima família
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<aside class="anotacoes" aria-label="Anotações de acessibilidade">
+  <h3>Anotações – Tela 3</h3>
+  <ul>
+    <li><strong>RF04:</strong> confirmação com família, horário e voluntária.</li>
+    <li><strong>RF05:</strong> duplicidade bloqueada, mostrando quem registrou e quando.</li>
+    <li><strong>RF06:</strong> registro salvo no aparelho e lista de pendentes.</li>
+    <li><strong>Estados sem depender de cor:</strong> cada um tem etiqueta escrita (Sucesso, Atenção, Pendente), símbolo próprio (visto, triângulo, relógio) e borda diferente (contínua ou tracejada).</li>
+    <li><strong>Contraste:</strong> todo texto é azul-marinho sobre branco ou creme (acima de 10:1); o laranja aparece só em ícones e bordas.</li>
+    <li><strong>Leitor de tela:</strong> sucesso e pendente anunciados como status; duplicidade como alerta.</li>
+    <li><strong>Alvos de toque:</strong> botões com 56 px de altura em largura total.</li>
+    <li><strong>Linguagem simples:</strong> cada mensagem diz o que aconteceu e o que fazer em seguida.</li>
+  </ul>
+</aside>
+
+</body>
+</html>
