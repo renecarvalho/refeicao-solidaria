@@ -16,6 +16,21 @@ class UsuarioModelTests(TestCase):
         u = Usuario.objects.create_user("Carlos@Exemplo.ORG", "senha-bem-longa-1", first_name="Carlos")
         self.assertEqual(u.email, "carlos@exemplo.org")
 
+    def test_email_e_normalizado_com_espacos_no_manager(self):
+        u = Usuario.objects.create_user("  Carlos@Exemplo.ORG \n", "senha-bem-longa-1", first_name="Carlos")
+        self.assertEqual(u.email, "carlos@exemplo.org")
+
+    def test_save_normaliza_email_alterado_depois(self):
+        u = Usuario.objects.create_user("ana@exemplo.org", "senha-bem-longa-1", first_name="Ana")
+        u.email = "  ANA.Silva@Exemplo.org "
+        u.save()
+        u.refresh_from_db()
+        self.assertEqual(u.email, "ana.silva@exemplo.org")
+
+    def test_email_somente_com_espacos_e_recusado(self):
+        with self.assertRaises(ValueError):
+            Usuario.objects.create_user("   ", "senha-bem-longa-1", first_name="X")
+
     def test_email_obrigatorio(self):
         with self.assertRaises(ValueError):
             Usuario.objects.create_user("", "senha-bem-longa-1", first_name="X")

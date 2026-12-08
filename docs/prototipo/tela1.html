@@ -156,7 +156,7 @@
       <div class="campo">
         <label for="email">E-mail</label>
         <div class="entrada">
-          <input id="email" type="email" autocomplete="username" value="ana.voluntaria@exemplo.org">
+          <input id="email" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="ana.voluntaria@exemplo.org">
         </div>
       </div>
 
@@ -268,6 +268,9 @@
   // Simulação do login: senha curta exibe erro genérico
   document.getElementById('form-login').addEventListener('submit', e => {
     e.preventDefault();
+    // Rodada 1 (P1): espaço no fim do e-mail não pode causar erro. Tira as pontas antes de enviar.
+    const email = document.getElementById('email');
+    email.value = email.value.trim();
     const erro = document.getElementById('erro-login');
     if (senha.value.length < 10) { erro.classList.add('visivel'); return; }
     erro.classList.remove('visivel');
