@@ -14,6 +14,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 from .banco import configurar_banco
 from .env import carregar_env
+from .monitoramento import iniciar_sentry
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -171,3 +172,10 @@ REST_FRAMEWORK = {
 # reconhece restrição por expressão e exigiria unique=True no campo; a garantia
 # real está na constraint do banco e é testada em usuarios/tests/.
 SILENCED_SYSTEM_CHECKS = ["auth.E003"]
+
+# Sentry: só liga se SENTRY_DSN existir (sem ele, nada é enviado a lugar nenhum).
+iniciar_sentry(
+    os.environ.get("SENTRY_DSN"),
+    ambiente=os.environ.get("SENTRY_ENVIRONMENT", "producao"),
+    release=os.environ.get("RENDER_GIT_COMMIT"),
+)
