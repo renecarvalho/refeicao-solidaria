@@ -1,6 +1,16 @@
-from django.db import connection
+from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
-from django.test import TransactionTestCase
+from django.test import TestCase, TransactionTestCase
+
+from usuarios.models import Usuario
+
+
+class RestricaoEmailTests(TestCase):
+    def test_banco_barra_email_duplicado_so_na_caixa(self):
+        Usuario.objects.create_user("ana@exemplo.org", "senha-bem-longa-1", first_name="Ana")
+        # bulk_create não chama save(): só a constraint do banco protege aqui.
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Usuario.objects.bulk_create([Usuario(email="ANA@Exemplo.org", first_name="Outra")])
 
 
 class MigracaoNormalizaEmailsTests(TransactionTestCase):

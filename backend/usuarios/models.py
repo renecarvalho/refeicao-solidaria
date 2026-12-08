@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.db.models.functions import Lower
 
 
 def normalizar_email(email):
@@ -39,7 +40,7 @@ class Usuario(AbstractUser):
         COORDENACAO = "coordenacao", "Coordenação"
 
     username = None
-    email = models.EmailField("e-mail", unique=True)
+    email = models.EmailField("e-mail")
     first_name = models.CharField("nome", max_length=150)
     perfil = models.CharField(
         max_length=20, choices=Perfil.choices, default=Perfil.VOLUNTARIO
@@ -53,6 +54,11 @@ class Usuario(AbstractUser):
     class Meta:
         verbose_name = "usuário"
         verbose_name_plural = "usuários"
+        constraints = [
+            # Unicidade sem diferenciar maiúsculas: protege o banco mesmo que o
+            # save() seja contornado (bulk_create, SQL direto, importação).
+            models.UniqueConstraint(Lower("email"), name="usuario_email_unico_ci"),
+        ]
 
     def save(self, *args, **kwargs):
         self.email = normalizar_email(self.email)
