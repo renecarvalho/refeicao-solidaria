@@ -1,0 +1,6 @@
+Django==5.2.20
+djangorestframework==3.18.2
+argon2-cffi==25.1.0
+django-cors-headers==4.9.0
+dj-database-url==3.1.2
+coverage==7.18.0

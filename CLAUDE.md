@@ -22,7 +22,7 @@ O padrão tecnológico principal autorizado pela faculdade é **Python**. Não t
 
 | Camada | Tecnologia |
 |---|---|
-| Back-end / regras | Python 3.12, Django 5.2 LTS, Django REST Framework 3.17 |
+| Back-end / regras | Python 3.12, Django 5.2 LTS, Django REST Framework 3.18 |
 | Autenticação | `rest_framework.authtoken` + classe própria `TokenComValidade` (12 h) |
 | Hash de senha | Argon2 (`argon2-cffi`), PBKDF2 como reserva |
 | Banco | PostgreSQL (Neon em produção); SQLite só local; `dj-database-url` |
