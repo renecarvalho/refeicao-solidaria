@@ -1,0 +1,41 @@
+.conteudo { padding-bottom: 0; gap: 12px; }
+.instrucao {
+  display: flex; gap: 10px; align-items: center; background: var(--branco);
+  border-left: 6px solid var(--laranja); border-radius: 10px; padding: 10px 12px;
+}
+.pendentes-faixa {
+  display: flex; gap: 10px; align-items: center; background: var(--navy-claro);
+  border: 2px dashed var(--navy); border-radius: 10px; padding: 8px 12px; font-weight: 600;
+}
+.busca { position: relative; }
+.busca app-icone { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); }
+.busca input { padding-left: 46px; }
+.laranja { color: var(--laranja); }
+.verde { color: var(--verde); }
+
+.abas { display: grid; grid-template-columns: 1fr 1fr; border-radius: 12px; overflow: hidden; border: 2px solid var(--navy); }
+.aba {
+  min-height: 48px; border: 0; background: var(--branco); color: var(--navy);
+  font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.aba[aria-selected='true'] { background: var(--navy); color: var(--branco); }
+.aba:focus-visible { outline-offset: -4px; }
+
+.lista { display: flex; flex-direction: column; gap: 8px; padding-bottom: 24px; flex: 1; }
+.cartao {
+  background: var(--branco); border-radius: var(--raio); padding: 12px;
+  border: 2px solid var(--borda); display: flex; flex-direction: column; gap: 10px;
+}
+.cartao h2 { font-size: 18px; line-height: 1.25; }
+.detalhes { display: flex; gap: 12px; font-size: 14px; flex-wrap: wrap; }
+.detalhes span { display: inline-flex; align-items: center; gap: 4px; }
+.registrar {
+  width: 100%; min-height: 56px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--verde); color: var(--branco); font-size: 18px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 3px 0 var(--verde-escuro);
+}
+.registrar:disabled { cursor: not-allowed; opacity: .75; }
+.cartao.recebido { background: var(--verde-claro); border-color: var(--verde); }
+.selo-recebido, .selo-pendente { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; }
+.selo-pendente { border: 2px dashed var(--navy); border-radius: 10px; padding: 8px 10px; background: var(--navy-claro); }
+.vazio { text-align: center; padding: 20px; display: flex; flex-direction: column; gap: 12px; }

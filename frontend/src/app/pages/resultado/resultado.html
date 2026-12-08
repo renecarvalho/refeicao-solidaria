@@ -1,0 +1,106 @@
+<div class="tela">
+  <app-cabecalho titulo="Distribuição do dia" [subtitulo]="subtitulo" voltarPara="/distribuicao" rotuloVoltar="Voltar à lista" />
+
+  <main class="conteudo" id="conteudo">
+    @switch (resultado()?.tipo) {
+      @case ('sucesso') {
+        @if (resultado(); as r) {
+          @if (r.tipo === 'sucesso') {
+            <section class="resultado sucesso" role="status" aria-live="polite">
+              <span class="tag"><app-icone nome="check" [tamanho]="16" [espessura]="3" /> Sucesso</span>
+              <div class="icone"><app-icone nome="check" [tamanho]="48" [espessura]="2.8" /></div>
+              <h2>Entrega registrada</h2>
+              <p class="familia">{{ r.familia }}</p>
+              <div class="info">
+                <div><span>Horário</span><strong>{{ r.hora }}</strong></div>
+                <div><span>Registrado por</span><strong>{{ r.por }}</strong></div>
+                <div><span>Moradores</span><strong>{{ r.moradores }}</strong></div>
+              </div>
+              <p class="vibra"><app-icone nome="celular" [tamanho]="18" />Vibração curta de confirmação</p>
+            </section>
+
+            <div class="contadores" aria-label="Resumo do dia">
+              <div>
+                <app-icone nome="relogio" [tamanho]="22" [espessura]="2.6" class="laranja" />
+                <div><strong>{{ r.faltam }}</strong><br><span>Faltam receber</span></div>
+              </div>
+              <div>
+                <app-icone nome="check-circulo" [tamanho]="22" [espessura]="2.8" class="verde" />
+                <div><strong>{{ r.receberam }}</strong><br><span>Já receberam</span></div>
+              </div>
+            </div>
+
+            <a routerLink="/distribuicao" class="botao botao-principal fim">
+              Próxima família <app-icone nome="avancar" [tamanho]="22" [espessura]="2.4" />
+            </a>
+          }
+        }
+      }
+
+      @case ('duplicidade') {
+        @if (resultado(); as r) {
+          @if (r.tipo === 'duplicidade') {
+            <section class="resultado duplicidade" role="alert">
+              <span class="tag"><app-icone nome="alerta" [tamanho]="16" [espessura]="2.6" /> Atenção</span>
+              <div class="icone"><app-icone nome="alerta" [tamanho]="50" [espessura]="1.4" /></div>
+              <h2>Esta família já recebeu hoje</h2>
+              <p class="familia">{{ r.familia }}</p>
+              <div class="info">
+                <div><span>Recebeu às</span><strong>{{ r.hora }}</strong></div>
+                <div><span>Registrado por</span><strong>{{ r.por }}</strong></div>
+              </div>
+              <p><strong>Nenhuma nova entrega foi registrada.</strong> Confira com a família ou chame a coordenação.</p>
+              <p class="vibra"><app-icone nome="celular" [tamanho]="18" />Vibração dupla de alerta</p>
+            </section>
+
+            <a routerLink="/distribuicao" class="botao botao-principal fim">
+              <app-icone nome="voltar" [tamanho]="22" [espessura]="2.4" /> Voltar à lista
+            </a>
+            @if (telefone) {
+              <a class="botao botao-secundario" [href]="'tel:' + telefone">
+                <app-icone nome="pessoa" [tamanho]="22" /> Chamar coordenação
+              </a>
+            } @else {
+              <button type="button" class="botao botao-secundario" (click)="chamarCoordenacao()" [attr.aria-expanded]="orientacao()">
+                <app-icone nome="pessoa" [tamanho]="22" /> Chamar coordenação
+              </button>
+              @if (orientacao()) {
+                <p class="aviso" role="status">
+                  <app-icone nome="info" [tamanho]="22" />
+                  <span>Procure a pessoa da coordenação que está na distribuição e conte o que aconteceu.</span>
+                </p>
+              }
+            }
+          }
+        }
+      }
+
+      @case ('pendente') {
+        @if (resultado(); as r) {
+          @if (r.tipo === 'pendente') {
+            <section class="resultado offline" role="status" aria-live="polite">
+              <span class="tag"><app-icone nome="relogio" [tamanho]="16" [espessura]="2.6" /> Pendente</span>
+              <div class="icone"><app-icone nome="nuvem-relogio" [tamanho]="50" /></div>
+              <h2>Salvo no aparelho</h2>
+              <p class="familia">{{ r.familia }}</p>
+              <p>Será enviado automaticamente quando a internet voltar. <strong>Você pode continuar a distribuição.</strong></p>
+            </section>
+
+            <section class="pendentes" aria-label="Entregas aguardando envio">
+              <h3>{{ pendentes().length === 1 ? '1 entrega aguardando envio' : pendentes().length + ' entregas aguardando envio' }}</h3>
+              <ul>
+                @for (p of pendentes(); track p.familiaId) {
+                  <li><app-icone nome="relogio" [tamanho]="20" [espessura]="2.4" />{{ p.nome }} · {{ horaDe(p.aparelhoEm) }}</li>
+                }
+              </ul>
+            </section>
+
+            <a routerLink="/distribuicao" class="botao botao-principal fim">
+              Próxima família <app-icone nome="avancar" [tamanho]="22" [espessura]="2.4" />
+            </a>
+          }
+        }
+      }
+    }
+  </main>
+</div>
