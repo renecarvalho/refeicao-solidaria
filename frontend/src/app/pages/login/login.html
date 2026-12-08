@@ -1,0 +1,55 @@
+<div class="tela">
+  <app-cabecalho titulo="Refeição Solidária" subtitulo="Cozinha Solidária – ONG Reação" />
+
+  <main class="conteudo" id="conteudo">
+    <form (ngSubmit)="entrar()" novalidate class="formulario">
+      <div class="boas-vindas">
+        <h2>Bem-vindo(a)!</h2>
+        <p>Entre para registrar as entregas de hoje.</p>
+      </div>
+
+      <div class="aviso" role="alert" [hidden]="!erro()">
+        @if (erro(); as e) {
+          <app-icone nome="alerta" [tamanho]="24" [espessura]="1.5" />
+          <div><strong>{{ e.titulo }}</strong><br>{{ e.dica }}</div>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <div class="entrada">
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="username"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 [ngModel]="email()" (ngModelChange)="email.set($event)" />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <div class="entrada">
+          <input id="senha" name="senha" [type]="mostrarSenha() ? 'text' : 'password'" autocomplete="current-password"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 [ngModel]="senha()" (ngModelChange)="senha.set($event)" />
+          <button type="button" class="mostrar-senha" (click)="mostrarSenha.set(!mostrarSenha())"
+                  [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'"
+                  [attr.aria-pressed]="mostrarSenha()">
+            <app-icone [nome]="mostrarSenha() ? 'olho-fechado' : 'olho'" [tamanho]="24" />
+          </button>
+        </div>
+        <span class="ajuda">Mínimo de 10 caracteres.</span>
+      </div>
+
+      <button type="submit" class="botao botao-principal" [disabled]="enviando()">
+        @if (enviando()) { Entrando… } @else { Entrar <app-icone nome="avancar" [tamanho]="22" [espessura]="2.4" /> }
+      </button>
+
+      <p class="ajuda" role="status">
+        @if (demorando()) {
+          O servidor estava dormindo e está acordando. Isso pode levar até 1 minuto, aguarde.
+        }
+      </p>
+
+      <p class="ajuda esqueceu">Esqueceu a senha? Fale com a coordenação da cozinha.</p>
+    </form>
+  </main>
+</div>

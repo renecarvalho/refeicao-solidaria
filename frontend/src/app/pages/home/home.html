@@ -1,0 +1,45 @@
+<div class="tela">
+  <app-cabecalho titulo="Refeição Solidária" subtitulo="Cozinha Solidária – ONG Reação" />
+
+  <main class="conteudo" id="conteudo">
+    <app-selo-conexao [grande]="true" />
+
+    <div class="saudacao">
+      <h2>Olá, {{ usuario()?.first_name }}</h2>
+      <p>{{ linhaData() }}</p>
+    </div>
+
+    <a class="acao-destaque" routerLink="/distribuicao">
+      <span class="icone"><app-icone nome="prato" [tamanho]="34" /></span>
+      <span>
+        <strong>Distribuição do dia</strong>
+        <span>Registrar entregas de refeições</span><br>
+        @if (textoContador(); as texto) {
+          <span class="contador" role="status">{{ texto }}</span>
+        }
+      </span>
+    </a>
+
+    <button type="button" class="botao botao-secundario" disabled aria-describedby="em-breve">
+      <app-icone nome="caixa" [tamanho]="24" /> Estoque
+    </button>
+
+    @if (ehCoordenacao()) {
+      <button type="button" class="botao botao-secundario" disabled aria-describedby="em-breve">
+        <app-icone nome="pessoas" [tamanho]="24" /> Famílias
+      </button>
+      <button type="button" class="botao botao-secundario" disabled aria-describedby="em-breve">
+        <app-icone nome="registrar" [tamanho]="24" /> Relatórios
+      </button>
+    }
+    <p class="ajuda" id="em-breve">
+      @if (ehCoordenacao()) { Estoque, Famílias e Relatórios chegam em breve. } @else { O Estoque chega em breve. }
+    </p>
+
+    <p class="ajuda">Precisa de ajuda? Procure a coordenação da cozinha.</p>
+  </main>
+
+  <div class="rodape">
+    <button type="button" class="sair" (click)="sair()" [disabled]="saindo()">Sair do aplicativo</button>
+  </div>
+</div>

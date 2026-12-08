@@ -1,0 +1,9 @@
+.formulario { display: flex; flex-direction: column; gap: 18px; flex: 1; }
+.boas-vindas h2 { font-size: 22px; }
+.mostrar-senha {
+  position: absolute; right: 2px; top: 2px; width: 48px; height: 48px; border: 0;
+  background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--navy); border-radius: 8px;
+}
+.campo input#senha { padding-right: 56px; }
+.esqueceu { margin-top: auto; }

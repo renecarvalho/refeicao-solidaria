@@ -1,0 +1,40 @@
+.conteudo { padding-top: 20px; }
+.resultado {
+  background: var(--branco); border-radius: 18px; padding: 24px 20px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; border: 3px solid;
+}
+.resultado .icone {
+  width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.resultado h2 { font-size: 22px; line-height: 1.25; }
+.familia { font-size: 20px; font-weight: 700; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700;
+  border-radius: 999px; padding: 4px 12px; letter-spacing: .3px; text-transform: uppercase;
+}
+.sucesso { border-color: var(--verde); }
+.sucesso .icone { background: var(--verde-claro); border: 3px solid var(--verde); color: var(--verde); }
+.sucesso .tag { background: var(--verde-claro); border: 2px solid var(--verde); }
+.duplicidade { border-color: var(--laranja); }
+.duplicidade .icone { background: var(--laranja-claro); border: 3px solid var(--laranja); color: var(--navy); }
+.duplicidade .tag { background: var(--laranja-claro); border: 2px solid var(--laranja); }
+.offline { border-color: var(--navy); border-style: dashed; }
+.offline .icone { background: var(--navy-claro); border: 3px solid var(--navy); }
+.offline .tag { background: var(--navy-claro); border: 2px solid var(--navy); }
+.info {
+  width: 100%; background: var(--creme); border-radius: 10px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+}
+.info div { display: flex; justify-content: space-between; gap: 8px; }
+.info span { opacity: .85; }
+.vibra { font-size: 14px; display: flex; align-items: center; gap: 6px; justify-content: center; }
+.laranja { color: var(--laranja); }
+.verde { color: var(--verde); }
+.fim { margin-top: auto; }
+.pendentes {
+  background: var(--branco); border-radius: 12px; border: 2px solid var(--borda); padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.pendentes h3 { font-size: 16px; }
+.pendentes ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.pendentes li { display: flex; align-items: center; gap: 8px; }

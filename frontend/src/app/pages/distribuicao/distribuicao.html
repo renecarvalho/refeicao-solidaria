@@ -1,0 +1,107 @@
+<div class="tela">
+  <app-cabecalho titulo="Distribuição do dia" [subtitulo]="subtitulo" voltarPara="/home" rotuloVoltar="Voltar ao menu" />
+
+  <main class="conteudo" id="conteudo">
+    <p class="instrucao">
+      <app-icone nome="info" [tamanho]="22" />
+      <span>Busque o nome e toque em <strong>Registrar entrega</strong>.</span>
+    </p>
+
+    @for (aviso of avisos(); track aviso.id) {
+      <div class="aviso" role="alert">
+        <app-icone nome="alerta" [tamanho]="24" [espessura]="1.5" />
+        <span>{{ aviso.texto }}</span>
+        <button type="button" (click)="dispensar(aviso.id)">Entendi</button>
+      </div>
+    }
+
+    @if (pendentes().length > 0) {
+      <p class="pendentes-faixa" role="status">
+        <app-icone nome="nuvem-relogio" [tamanho]="22" />
+        <span>{{ pendentes().length === 1 ? '1 entrega aguardando envio' : pendentes().length + ' entregas aguardando envio' }}</span>
+      </p>
+    }
+
+    <div class="campo">
+      <label for="busca">Buscar família pelo nome</label>
+      <div class="busca">
+        <app-icone nome="busca" [tamanho]="22" [espessura]="2.4" />
+        <input id="busca" type="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+               aria-describedby="contador" [ngModel]="busca()" (ngModelChange)="busca.set($event)" name="busca" />
+      </div>
+    </div>
+
+    <div class="contadores" id="contador" aria-live="polite">
+      <div>
+        <app-icone nome="relogio" [tamanho]="22" [espessura]="2.6" class="laranja" />
+        <div><strong>{{ contadores()?.faltam_receber ?? '–' }}</strong><br><span>Faltam receber</span></div>
+      </div>
+      <div>
+        <app-icone nome="check-circulo" [tamanho]="22" [espessura]="2.8" class="verde" />
+        <div><strong>{{ contadores()?.ja_receberam ?? '–' }}</strong><br><span>Já receberam</span></div>
+      </div>
+    </div>
+
+    <div class="abas" role="tablist" aria-label="Listas de famílias">
+      <button type="button" class="aba" role="tab" id="aba-faltam" [attr.aria-selected]="aba() === 'faltam'"
+              aria-controls="lista" (click)="trocarAba('faltam')">Faltam receber</button>
+      <button type="button" class="aba" role="tab" id="aba-receberam" [attr.aria-selected]="aba() === 'receberam'"
+              aria-controls="lista" (click)="trocarAba('receberam')">Já receberam</button>
+    </div>
+
+    @if (erroRegistro(); as mensagem) {
+      <div class="aviso" role="alert">
+        <app-icone nome="alerta" [tamanho]="24" [espessura]="1.5" />
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+
+    <div class="lista" id="lista" role="tabpanel" [attr.aria-labelledby]="aba() === 'faltam' ? 'aba-faltam' : 'aba-receberam'">
+      @if (carregando()) {
+        <p class="vazio" role="status">Carregando a lista de famílias…</p>
+      } @else if (erroCarga()) {
+        <div class="vazio" role="alert">
+          <p>Não foi possível carregar a lista. Confira a internet e tente de novo.</p>
+          <button type="button" class="botao botao-secundario" (click)="carregar(true)">Tentar de novo</button>
+        </div>
+      } @else {
+        @for (f of lista(); track f.id) {
+          <article class="cartao" [class.recebido]="aba() === 'receberam'">
+            <div>
+              <h2>{{ f.nome_responsavel }}</h2>
+              <div class="detalhes">
+                <span><app-icone nome="local" [tamanho]="16" />{{ f.bairro_nome }}</span>
+                <span><app-icone nome="pessoas" [tamanho]="16" />{{ f.num_moradores }} {{ f.num_moradores === 1 ? 'morador' : 'moradores' }}</span>
+              </div>
+            </div>
+
+            @if (aba() === 'receberam') {
+              <p class="selo-recebido">
+                <app-icone nome="check-circulo" [tamanho]="22" [espessura]="2.8" class="verde" />
+                Recebeu às {{ f.hora }} · por {{ f.registrado_por_nome }}
+              </p>
+            } @else if (idsPendentes().has(f.id)) {
+              <p class="selo-pendente">
+                <app-icone nome="nuvem-relogio" [tamanho]="22" />
+                Pendente: salvo no aparelho, aguardando envio
+              </p>
+            } @else {
+              <button type="button" class="registrar" [disabled]="registrando() !== null"
+                      [attr.aria-label]="'Registrar entrega para ' + f.nome_responsavel" (click)="registrar(f)">
+                @if (registrando() === f.id) { Registrando… } @else {
+                  <app-icone nome="registrar" [tamanho]="24" [espessura]="2.4" /> Registrar entrega
+                }
+              </button>
+            }
+          </article>
+        } @empty {
+          <p class="vazio">
+            @if (busca().trim()) { Nenhuma família encontrada com esse nome. }
+            @else if (aba() === 'faltam') { Todas as famílias de hoje já receberam. }
+            @else { Ninguém recebeu ainda hoje. }
+          </p>
+        }
+      }
+    </div>
+  </main>
+</div>

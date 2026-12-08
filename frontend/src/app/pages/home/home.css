@@ -1,0 +1,21 @@
+.conteudo { gap: 18px; padding-top: 24px; }
+.saudacao h2 { font-size: 22px; }
+.acao-destaque {
+  background: var(--verde); color: var(--branco); border-radius: var(--raio); padding: 20px;
+  display: flex; gap: 16px; align-items: center; min-height: 120px; width: 100%;
+  text-decoration: none; box-shadow: 0 4px 0 var(--verde-escuro);
+}
+.acao-destaque .icone {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--laranja); color: var(--navy);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.acao-destaque strong { display: block; font-size: 22px; }
+.contador {
+  display: inline-block; margin-top: 6px; background: var(--branco); color: var(--navy);
+  border-radius: 8px; padding: 2px 10px; font-weight: 700;
+}
+.rodape { padding: 0 16px 24px; }
+.sair {
+  background: transparent; border: 0; color: var(--navy); font-size: 16px; font-weight: 600;
+  text-decoration: underline; min-height: 48px; min-width: 48px; cursor: pointer;
+}
