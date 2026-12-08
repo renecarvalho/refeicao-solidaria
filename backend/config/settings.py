@@ -12,12 +12,14 @@ from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
+from .banco import configurar_banco
 from .env import carregar_env
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Em desenvolvimento, lê backend/.env (nunca versionado). O ambiente real sempre vence.
-carregar_env(BASE_DIR / ".env")
+# ENV_FILE aponta outro arquivo (os testes de produção usam um inexistente).
+carregar_env(os.environ.get("ENV_FILE") or BASE_DIR / ".env")
 
 TESTING = os.environ.get("DJANGO_TESTING") == "1"
 
@@ -36,6 +38,14 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Defina a variável de ambiente SECRET_KEY.")
 
 ALLOWED_HOSTS = _lista("ALLOWED_HOSTS", "localhost,127.0.0.1" if (DEBUG or TESTING) else "")
+# O Render informa o próprio endereço; aceitá-lo evita erro 400 no primeiro deploy.
+_host_render = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if _host_render and _host_render not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_host_render)
+
+# Origens (com https://) que podem enviar formulários/POST ao admin, ex.:
+# CSRF_TRUSTED_ORIGINS=https://refeicao-solidaria-api.onrender.com
+CSRF_TRUSTED_ORIGINS = _lista("CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -83,11 +93,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Banco: PostgreSQL via DATABASE_URL; sem ela, SQLite local.
+# Banco: PostgreSQL (Neon) via DATABASE_URL; sem ela, SQLite local.
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
+    "default": configurar_banco(
+        url_padrao=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        url=os.environ.get("DATABASE_URL"),
+        producao=not (DEBUG or TESTING),
     )
 }
 
@@ -145,6 +156,7 @@ if not (DEBUG or TESTING):
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
 
 # DRF: tudo exige login, exceto login e saúde (RNF01).
 REST_FRAMEWORK = {
