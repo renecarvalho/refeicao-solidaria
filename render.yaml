@@ -1,0 +1,36 @@
+# Blueprint do Render: API Django (web service Python) com banco PostgreSQL no Neon.
+# O banco NÃO é criado aqui: crie o projeto no Neon e cole a string em DATABASE_URL.
+services:
+  - type: web
+    name: refeicao-solidaria-api
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application
+    healthCheckPath: /api/saude/
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      # String do Neon, com ?sslmode=require. Preencher no painel do Render.
+      - key: DATABASE_URL
+        sync: false
+      # Hosts da API, sem https://, separados por vírgula.
+      # O Render já informa o próprio host (RENDER_EXTERNAL_HOSTNAME).
+      - key: ALLOWED_HOSTS
+        sync: false
+      # Origens com https://, ex.: https://refeicao-solidaria-api.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      # Endereço do front (Cloudflare Pages), ex.: https://refeicao-solidaria.pages.dev
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # Opcional: sem SENTRY_DSN o monitoramento de erros fica desligado.
+      - key: SENTRY_DSN
+        sync: false
