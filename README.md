@@ -13,7 +13,7 @@ refeicao-solidaria/
 │   ├── usuarios/            usuário personalizado (perfis voluntário e coordenação)
 │   ├── familias/            cadastro de famílias atendidas
 │   └── entregas/            registro de entregas com bloqueio de duplicidade
-├── frontend/                PWA em Angular (telas de entrada, distribuição e resultados)
+├── frontend/                app Angular 22 (login, menu, distribuição e resultados)
 ├── docs/                    protótipo das telas e decisões de arquitetura
 ├── render.yaml              blueprint do deploy da API no Render
 └── .github/workflows/       pipeline de integração contínua (GitHub Actions)
@@ -35,6 +35,10 @@ python manage.py runserver
 ```
 
 Sem a variável `DATABASE_URL`, o projeto usa SQLite local. Em produção, `DATABASE_URL` aponta para o PostgreSQL.
+
+## Como rodar o frontend localmente
+
+Veja `frontend/README.md` (Node 24, `npm ci`, `npm start`, com a API local em `:8000`).
 
 ## Testes
 
