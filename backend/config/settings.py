@@ -59,6 +59,8 @@ INSTALLED_APPS = [
     "rest_framework.authtoken",
     "corsheaders",
     "usuarios",
+    "familias",
+    "entregas",
 ]
 
 MIDDLEWARE = [
