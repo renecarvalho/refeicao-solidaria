@@ -2,13 +2,18 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 
 
+def normalizar_email(email):
+    """Tira espaços das pontas e põe em minúsculas (o e-mail é o login)."""
+    return (email or "").strip().lower()
+
+
 class UsuarioManager(BaseUserManager):
     use_in_migrations = True
 
     def _criar(self, email, password, **extra):
+        email = normalizar_email(email)
         if not email:
             raise ValueError("O e-mail é obrigatório.")
-        email = self.normalize_email(email).lower()
         usuario = self.model(email=email, **extra)
         usuario.set_password(password)
         usuario.save(using=self._db)
@@ -48,6 +53,10 @@ class Usuario(AbstractUser):
     class Meta:
         verbose_name = "usuário"
         verbose_name_plural = "usuários"
+
+    def save(self, *args, **kwargs):
+        self.email = normalizar_email(self.email)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.first_name} <{self.email}>"

@@ -1,12 +1,14 @@
 from datetime import timedelta
 
 from django.core.cache import cache
+from django.test import SimpleTestCase
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from usuarios.models import Usuario
+from usuarios.serializers import LoginSerializer
 
 SENHA = "senha-bem-longa-1"
 
@@ -29,6 +31,15 @@ class AutenticacaoTests(APITestCase):
 
     def test_login_aceita_email_em_maiusculas(self):
         self.assertEqual(self._login("ANA@Exemplo.org").status_code, 200)
+
+    def test_login_aceita_email_com_espaco_e_maiusculas(self):
+        # Rodada 1, P1: e-mail digitado com espaço no final era recusado.
+        for digitado in ("ana@exemplo.org ", " ana@exemplo.org", "  Ana@Exemplo.ORG  ", "\tANA@exemplo.org\n"):
+            with self.subTest(digitado=digitado):
+                cache.clear()
+                r = self._login(email=digitado)
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual(r.data["usuario"]["email"], "ana@exemplo.org")
 
     def test_erro_generico_para_senha_errada_e_email_inexistente(self):
         r1 = self._login(senha="errada-errada-1")
@@ -87,6 +98,16 @@ class AutenticacaoTests(APITestCase):
         self.client.credentials()
         r = self.client.post(reverse("logout") + f"?token={token}")
         self.assertEqual(r.status_code, 401)
+
+
+class LoginSerializerTests(SimpleTestCase):
+    def test_validate_email_tira_espacos_e_poe_minusculas(self):
+        s = LoginSerializer(data={"email": "  Ana@Exemplo.ORG ", "password": "x"})
+        self.assertTrue(s.is_valid(), s.errors)
+        self.assertEqual(s.validated_data["email"], "ana@exemplo.org")
+
+    def test_validate_email_direto(self):
+        self.assertEqual(LoginSerializer().validate_email(" A@B.org\t"), "a@b.org")
 
 
 class SaudeTests(APITestCase):
