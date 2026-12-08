@@ -1,0 +1,12 @@
+{
+  // Publicação do front no Cloudflare (Workers Builds, com arquivos estáticos).
+  // O build gera frontend/dist/app/browser; o Cloudflare serve essa pasta.
+  "name": "refeicao-solidaria",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/app/browser",
+    // O Angular cuida das rotas (/login, /home, /distribuicao...): qualquer endereço sem arquivo
+    // devolve o index.html, para recarregar a página em /home não dar 404.
+    "not_found_handling": "single-page-application"
+  }
+}
