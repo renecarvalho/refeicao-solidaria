@@ -138,3 +138,9 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {"login": "5/min"},
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
+
+# O e-mail (USERNAME_FIELD) é único por UniqueConstraint(Lower("email")), que
+# também barra duplicados só na caixa (Ana@x.org / ana@x.org). O Django não
+# reconhece restrição por expressão e exigiria unique=True no campo; a garantia
+# real está na constraint do banco e é testada em usuarios/tests/.
+SILENCED_SYSTEM_CHECKS = ["auth.E003"]

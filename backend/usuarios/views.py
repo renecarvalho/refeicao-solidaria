@@ -29,7 +29,7 @@ class LoginView(APIView):
             return Response({"detail": ERRO_LOGIN}, status=status.HTTP_400_BAD_REQUEST)
         usuario = authenticate(
             request,
-            username=dados.validated_data["email"].lower(),
+            username=dados.validated_data["email"],
             password=dados.validated_data["password"],
         )
         if usuario is None:
